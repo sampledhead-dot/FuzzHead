@@ -2,7 +2,7 @@
 
 Familia de apps de **Sampled Head**.
 
-**Versión actual:** 1.0.3 (19-11-2026)
+**Versión actual:** 1.1.1 (01-12-2026)
 
 **Repositorio:** https://github.com/sampledhead-dot/FuzzHead · **Web:** https://sampledhead-dot.github.io/FuzzHead/
 
@@ -87,6 +87,7 @@ Input gain ─┬─────────────────────
 - Probar antes de entregar (Node + Chrome headless para la web; `FuzzHeadTests` para el plugin).
 
 ## Historial de versiones
+- **1.1.1** (01-12-2026): en Mac no abría (Ableton: «Este plug-in Audio Unit v2 no se pudo abrir») con macOS 12: el binario pedía macOS 15 porque el mínimo (10.13) se ponía después de `project()`. Ahora va antes y CI comprueba `minos` ≤ 10.13.
 - **1.0.4** (24-11-2026): botón ☰ arriba a la derecha con el **menú común «☰ Menú»** de todas las apps (sh-core 1.5.0, `SH.ui.menu`): mismas secciones desplegables y en el mismo orden — Proyecto · Importar · Exportar · Otras apps · Copia de tus datos · Ajustes · Ayuda (guía e informe .txt) —; recuerda la sección abierta; los botones de siempre siguen haciendo lo mismo (el menú los pulsa); «⇄ Apps» va dentro (Otras apps, con el número de recibidos en el botón ☰). Presets en Proyecto.
 - **1.0.3** (19-11-2026): los mandos de Bitcrush, Ring Mod y Gated Reverb no llegaban al final del recorrido: cada cambio volvía a colocar los módulos en su orden (`appendChild`) y eso cortaba el arrastre. Ahora solo se reordenan si el orden cambió.
 - **1.0.2** (19-11-2026): conexión con todas las apps de Sampled Head (sh-core): botón «⇄ Apps» con «Recibido» y «Enviar a…»; en Windows/Mac usa la carpeta Documentos/SampledHead. Recibe el bajo o la guitarra que saca el Extractor (elige Bajo/Guitarra por el nombre) y envía el audio procesado.
