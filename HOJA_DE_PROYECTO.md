@@ -73,6 +73,7 @@ Input gain ─┬─────────────────────
 | `.github/workflows/build-vst.yml` | Compilación automática Windows/macOS en GitHub Actions |
 
 ## Reglas permanentes
+- **Móvil y zoom (regla de todas las apps de Sampled Head, desde 26.12.7)**: toda zona que se pueda ampliar (rejillas, piano roll, formas de onda, secuenciadores…) se amplía pellizcando con dos dedos y se desplaza con dos dedos; un dedo sigue editando. En el móvil (desde 360 px de ancho): una vista cada vez con pestañas grandes abajo, botones de ~44 px, textos de 12 px o más, etiquetas estrechas, lo poco usado tras «⋯ Más» y nada cortado. Probar con tamaños de móvil y gestos de dos dedos. Detalle en la hoja de SH-apps («Móvil y zoom — REGLA»).
 - **Versionado semántico** `MAYOR.MENOR.PARCHE` (empezando en 1.0.0): PARCHE = correcciones, MENOR = funciones nuevas
   compatibles, MAYOR = cambios que rompen presets o compatibilidad. La misma versión en web y plugin
   (`APP_VERSION` en `index.template.html`, `project(... VERSION)` en `vst/CMakeLists.txt` y la etiqueta del editor).
