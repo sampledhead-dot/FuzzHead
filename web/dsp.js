@@ -316,8 +316,23 @@ var FuzzDSP = (function () {
       case 'soft': default: return Math.tanh(u);
     }
   }
+  // Sobremuestreo ×4 (26.12.88): la forma de onda se calcula a 4 veces la frecuencia y los armónicos que no caben no se
+  // doblan sobre los agudos. Dos medias bandas de pasa-todos, como el rack de DarkHead.
+  function HB() { this.a = [0.07986642623635751, 0.5453536510711322, 0.28382934487410993, 0.8344118914807379]; this.s = new Float64Array(8); }
+  HB.prototype.ap = function (x, k, i) { const s = this.s, y = s[i] + k * (x - s[i + 1]); s[i] = x; s[i + 1] = y; return y; };
+  HB.prototype.up = function (x, o) { const a = this.a; o[0] = this.ap(this.ap(x, a[0], 0), a[1], 2); o[1] = this.ap(this.ap(x, a[2], 4), a[3], 6); };
+  HB.prototype.dn = function (x0, x1) { const a = this.a; return 0.5 * (this.ap(this.ap(x1, a[0], 0), a[1], 2) + this.ap(this.ap(x0, a[2], 4), a[3], 6)); };
+  function OS4(f) { this.f = f; this.u1 = new HB(); this.u2 = new HB(); this.d1 = new HB(); this.d2 = new HB(); this.o = [0, 0]; this.q = [0, 0]; }
+  OS4.prototype.p = function (x) { const o = this.o, q = this.q, f = this.f; this.u1.up(x, o); const o1 = o[1]; this.u2.up(o[0], q); const a = this.d2.dn(f(q[0]), f(q[1])); this.u2.up(o1, q); const b = this.d2.dn(f(q[0]), f(q[1])); return this.d1.dn(a, b); };
+  // Muff: dos recortes seguidos con un filtro entre ellos y un hueco en medios al final
+  function muff(b, sr, g) {
+    const g1 = 4 + 70 * g * g, g2 = 2 + 14 * g, s1 = new OS4(u => Math.tanh(u * g1)), s2 = new OS4(u => Math.tanh(u * g2));
+    const k = hz => 1 - Math.exp(-TWO_PI * hz / sr), a45 = k(45), a52 = k(5200), a60 = k(60), aL = k(480), aH = k(1500); let h1 = 0, l1 = 0, h2 = 0, tl = 0, th = 0;
+    for (let i = 0; i < b.length; i++) { const x = b[i]; h1 += (x - h1) * a45; let y = s1.p(x - h1); l1 += (y - l1) * a52; h2 += (l1 - h2) * a60; y = s2.p(l1 - h2); tl += (y - tl) * aL; th += (y - th) * aH; b[i] = 0.42 * (tl * 1.1 + (y - th) * 0.7 + y * 0.1); }
+  }
   function distortion(ch, sr, p) {
     const g = p.distGain, mode = p.distMode;
+    if (mode === 'muff') { for (const b of ch) muff(b, sr, g); return; }
     const drive = mode === 'wavefold' ? 1 + g * 12 : db2lin(g * 40);
     let comp;
     if (mode === 'wavefold') comp = 0.7;
@@ -326,9 +341,9 @@ var FuzzDSP = (function () {
     const lpC = lpHz ? 1 - Math.exp(-TWO_PI * lpHz / sr) : 1;
     const dcR = 1 - TWO_PI * 20 / sr;
     for (const b of ch) {
-      let lp = 0, x1 = 0, y1 = 0;
+      let lp = 0, x1 = 0, y1 = 0; const os = new OS4(u => distShape(mode, u * drive) * comp);
       for (let i = 0; i < b.length; i++) {
-        let y = distShape(mode, b[i] * drive) * comp;
+        let y = os.p(b[i]);
         if (lpHz) { lp += (y - lp) * lpC; y = lp; }
         const o = y - x1 + dcR * y1; x1 = y; y1 = o;  // DC blocker
         b[i] = o;

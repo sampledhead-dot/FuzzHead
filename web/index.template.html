@@ -226,7 +226,7 @@ footer .btn{background:var(--plate);color:var(--ink)}
 <script id="dsp-src" type="text/plain">/*__DSP__*/</script>
 <script>
 'use strict';
-const APP_VERSION = '26.12.87';
+const APP_VERSION = '26.12.88';
 document.getElementById('ver').textContent = 'v' + APP_VERSION;
 
 /* ================== Informe de errores ================== */
@@ -324,6 +324,7 @@ const FACTORY = {
   'Cuerdas nocturnas': { engine:'strings', modOn:true, modDepth:0.5, modMix:0.6, revOn:true, revTime:800, revMix:0.4 },
   'Quintas y octava': { engine:'harmony', int1:7, int2:12, int2On:true, revOn:true, revTime:250, revMix:0.25 },
   'Terceras menores': { engine:'harmony', int1:3, int2:-12, int2On:true, modOn:true, modDepth:0.25, modMix:0.4 },
+  'Muff de bajo': { engine:'deep', synthMix:0.35, distOn:true, distMode:'muff', distGain:0.6 },
   'Fuzz plegado': { engine:'solo', distOn:true, distMode:'wavefold', distGain:0.55, distPre:false, distPost:true },
   'Lo-fi cassette': { engine:'vintage', crushOn:true, crushRate:9000, crushBits:9, distOn:true, distMode:'soft', distGain:0.3 },
   'Campanas metálicas': { engine:'vintage', ringOn:true, ringFreq:830, ringMix:0.6, revOn:true, revTime:350, revMix:0.3, order:['ring','rev','crush'] },
@@ -410,7 +411,7 @@ for (const e of Object.keys(ENGINE_INFO)) {
   const b = document.createElement('button'); b.className = 'chip'; b.textContent = ENGINE_INFO[e][0]; b.dataset.v = e;
   b.onclick = () => set('engine', e); $('engineChips').appendChild(b);
 }
-for (const [m, lbl] of [['soft','Soft'],['hard','Hard'],['rich','Rich'],['wavefold','Wavefold']]) {
+for (const [m, lbl] of [['soft','Soft'],['hard','Hard'],['rich','Rich'],['wavefold','Wavefold'],['muff','Muff']]) {
   const b = document.createElement('button'); b.className = 'chip'; b.textContent = lbl; b.dataset.v = m;
   b.onclick = () => set('distMode', m); $('distModes').appendChild(b);
 }
